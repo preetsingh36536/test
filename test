@@ -1,0 +1,63 @@
+import json
+import os
+
+DATA_FILE = "tasks.json"
+
+def load_tasks():
+    if not os.path.exists(DATA_FILE):
+        return []
+    with open(DATA_FILE, "r") as f:
+        return json.load(f)
+
+def save_tasks(tasks):
+    with open(DATA_FILE, "w") as f:
+        json.dump(tasks, f, indent=4)
+
+def add_task(tasks, text):
+    tasks.append({"task": text, "done": False})
+    save_tasks(tasks)
+    print("task added.")
+
+def list_tasks(tasks):
+    if not tasks:
+        print("no tasks yet.")
+        return
+    for i, t in enumerate(tasks, start=1):
+        status = "✓" if t["done"] else "✗"
+        print(f"{i}. {t['task']} [{status}]")
+
+def mark_done(tasks, index):
+    try:
+        tasks[index - 1]["done"] = True
+        save_tasks(tasks)
+        print("task marked done.")
+    except:
+        print("invalid index.")
+
+def main():
+    tasks = load_tasks()
+    while True:
+        print("\n1. add task")
+        print("2. list tasks")
+        print("3. mark done")
+        print("4. exit")
+        choice = input("choose: ")
+
+        if choice == "1":
+            text = input("enter task: ")
+            add_task(tasks, text)
+        elif choice == "2":
+            list_tasks(tasks)
+        elif choice == "3":
+            try:
+                idx = int(input("task number: "))
+                mark_done(tasks, idx)
+            except ValueError:
+                print("pls enter a valid number.")
+        elif choice == "4":
+            break
+        else:
+            print("wrong choice, try again.")
+
+if __name__ == "__main__":
+    main()
